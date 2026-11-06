@@ -1,7 +1,5 @@
 # Club Library
 
-Dark-mode docs library (Next.js 14, MongoDB, Vercel Blob). Content is Markdown.
-
 ## Setup
 1. `npm install`
 2. Copy `.env.example` to `.env.local` and fill it in.
