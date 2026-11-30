@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getLibraryNavigation, getResource, getPathResources } from "@/lib/data";
+import { getLibraryNavigation, getPathResources, getResource } from "@/lib/data";
 import { isAdmin, requireMember } from "@/lib/auth";
 import LibraryReader from "@/components/LibraryReader";
 
@@ -20,7 +20,8 @@ export default async function ResourcePage({ params }) {
   ]);
   if (!r || (!r.published && !admin)) notFound();
 
-  const siblings = await getPathResources(r.pathId);
+  const pathMatch = paths.find((item) => String(item._id) === String(r.pathId));
+  const siblings = pathMatch?.resources || (await getPathResources(r.pathId));
 
   return <LibraryReader paths={paths} resource={r} siblings={siblings} admin={admin} />;
 }

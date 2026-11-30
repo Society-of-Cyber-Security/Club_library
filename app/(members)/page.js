@@ -12,7 +12,9 @@ export default async function Home() {
     firstResource ? getResource(firstResource.slug) : null,
     isAdmin(),
   ]);
-  const siblings = resource ? paths.find((item) => item._id === resource.pathId)?.resources || [] : [];
+  const siblings = resource
+    ? paths.find((item) => String(item._id) === String(resource.pathId))?.resources || []
+    : [];
 
   return <LibraryReader paths={paths} resource={resource} siblings={siblings} admin={admin} />;
 }

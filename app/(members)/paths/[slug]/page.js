@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPath, getPathResources } from "@/lib/data";
 import { requireMember } from "@/lib/auth";
@@ -17,13 +18,24 @@ export default async function PathPage({ params }) {
   if (!path) notFound();
   const resources = await getPathResources(path._id);
   return (
-    <main className="mx-auto max-w-3xl px-4 pt-12">
-      <p className="text-4xl" aria-hidden>{path.icon || "📦"}</p>
-      <h1 className="mt-2 font-display text-4xl font-bold text-white">{path.title}</h1>
-      <p className="mt-2 text-muted">{path.description}</p>
+    <main className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:pt-12">
+      <Link href="/" className="text-sm text-accent hover:underline">
+        ← Back to library
+      </Link>
+      <p className="mt-4 text-4xl" aria-hidden>
+        {path.icon || "📦"}
+      </p>
+      <h1 className="mt-2 font-display text-3xl font-bold text-white sm:text-4xl">
+        {path.title}
+      </h1>
+      {path.description && <p className="mt-2 text-muted">{path.description}</p>}
       <ul className="mt-8 border-t border-line">
-        {resources.length === 0 && <li className="py-6 text-muted">Nothing published here yet.</li>}
-        {resources.map((r) => <ResourceRow key={r._id} r={r} />)}
+        {resources.length === 0 && (
+          <li className="py-6 text-muted">Nothing published here yet.</li>
+        )}
+        {resources.map((r) => (
+          <ResourceRow key={r._id} r={r} />
+        ))}
       </ul>
     </main>
   );

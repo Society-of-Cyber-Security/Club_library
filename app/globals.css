@@ -2,19 +2,191 @@
 @tailwind components;
 @tailwind utilities;
 
-html { color-scheme: dark; }
-body { @apply bg-ink text-text font-sans antialiased; }
-:focus-visible { outline: 2px solid #4285F4; outline-offset: 2px; }
-::selection { background: rgb(66 133 244 / 30%); color: #F9FAFB; }
+html {
+  color-scheme: dark;
+}
 
-.prose { max-width: 72ch; }
-.prose :where(h2, h3) { scroll-margin-top: 5.5rem; font-family: var(--font-display), sans-serif; }
-.prose h1 { font-family: var(--font-display), sans-serif; }
-.prose img { border-radius: 10px; border: 1px solid #1E2330; margin-inline: auto; }
-.prose pre { border: 1px solid #1E2330; border-radius: 10px; }
-.prose :where(code):not(pre code)::before, .prose :where(code):not(pre code)::after { content: none; }
-.prose :where(code):not(pre code) { background: #12151E; padding: 0.15em 0.4em; border-radius: 5px; font-size: 0.875em; }
-.prose blockquote { border-left-color: #FBBC05; font-style: normal; }
-.prose a { text-underline-offset: 3px; }
-.prose table { display: block; overflow-x: auto; }
-.hljs { background: transparent !important; padding: 0 !important; }
+body {
+  @apply bg-ink text-text font-sans antialiased;
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid #4285F4;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(66 133 244 / 30%);
+  color: #F9FAFB;
+}
+
+/* Reader typography & overflow safety */
+.prose {
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+
+.prose :where(h2, h3) {
+  scroll-margin-top: 6rem;
+  font-family: var(--font-display), sans-serif;
+}
+
+.prose h1 {
+  font-family: var(--font-display), sans-serif;
+}
+
+.prose img {
+  border-radius: 10px;
+  border: 1px solid #1E2330;
+  margin-inline: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.prose pre {
+  border: 1px solid #1E2330;
+  border-radius: 10px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.prose :where(code):not(pre code)::before,
+.prose :where(code):not(pre code)::after {
+  content: none;
+}
+
+.prose :where(code):not(pre code) {
+  background: #12151E;
+  padding: 0.15em 0.4em;
+  border-radius: 5px;
+  font-size: 0.875em;
+  word-break: break-word;
+}
+
+.prose blockquote {
+  border-left-color: #FBBC05;
+  font-style: normal;
+}
+
+.prose a {
+  text-underline-offset: 3px;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.hljs {
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+/* Current page link indicator (color + border + subtle pill, WCAG 1.4.1) */
+[aria-current="page"].nav-link-active {
+  border-left-color: #4285F4;
+  background-color: rgb(66 133 244 / 12%);
+  color: #F9FAFB;
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  [aria-current="page"].nav-link-active {
+    border-left: 3px solid Highlight;
+    outline: 1px solid Highlight;
+  }
+}
+
+/* Defer offscreen list rendering */
+.deferred-row {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 5.5rem;
+}
+
+/* Mobile Navigation Drawer (scroll-snap + top-layer modal dialog) */
+.Drawer {
+  --drawer-width: min(20rem, 84dvw, calc(100dvw - 24px));
+  --drawer-backdrop: 0;
+
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.Drawer::backdrop {
+  background: #000;
+  opacity: calc(var(--drawer-backdrop) * 0.65);
+}
+
+.Drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.Drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .Drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.Drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.Drawer-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100svh;
+  overflow-y: auto;
+  scroll-snap-align: start;
+  scrollbar-width: thin;
+  background: #0d1017;
+  color: #F9FAFB;
+  border-right: 1px solid #1E2330;
+}
+
+@supports (animation-timeline: scroll()) {
+  .Drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+
+  .Drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+}
