@@ -1,22 +1,12 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import LoginErrorBanner from "@/components/LoginErrorBanner";
 
 export const metadata = { title: "Sign in" };
 
-const errors = {
-  AccessDenied:
-    "This Google account is not on the member allowlist. Ask a club administrator for access.",
-  AdminRequired: "This Google account does not have administrator access.",
-  OAuthAccountNotLinked:
-    "Use the Google account that was originally authorized for this email.",
-};
-
-export default function LoginPage({ searchParams }) {
-  const message =
-    errors[searchParams?.error] ||
-    (searchParams?.error ? "Google sign-in failed. Please try again." : "");
-
+export default function LoginPage() {
   return (
     <div className="min-h-dvh bg-ink">
       <header className="border-b border-line bg-ink/90">
@@ -64,14 +54,9 @@ export default function LoginPage({ searchParams }) {
             curated docs.
           </p>
 
-          {message && (
-            <p
-              role="alert"
-              className="mt-4 rounded-lg border border-red-400/40 bg-red-950/30 px-3.5 py-2.5 text-sm text-red-300"
-            >
-              {message}
-            </p>
-          )}
+          <Suspense fallback={null}>
+            <LoginErrorBanner />
+          </Suspense>
 
           <div className="mt-6">
             <GoogleSignInButton />
